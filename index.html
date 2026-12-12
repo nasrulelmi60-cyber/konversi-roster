@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konverter XML aSc TimeTables ke Excel (.XLS) — SMP Negeri 2 Kualasimpang</title>
+  <style>
+    /* =====================================================================
+       1. RESET & SYSTEM UI STYLES (100% OFFLINE TANPA CDN)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-ui: #cbd5e1;
+      --primary: #0f172a;
+      --accent-blue: #2563eb;
+      --accent-green: #059669;
+      --accent-teal: #0d9488;
+      --accent-amber: #d97706;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .topbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-offline {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin: 2px 0 0 0;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-dark {
+      background: #1e293b;
+      color: #fde68a;
+      border-color: #334155;
+    }
+    .btn-dark:hover { background: #334155; }
+
+    .btn-blue {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-blue:hover { background: #1d4ed8; }
+
+    .btn-green {
+      background: #059669;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .btn-green:hover { background: #047857; }
+
+    .btn-teal {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .btn-teal:hover { background: #115e59; }
+
+    .btn-amber {
+      background: #d97706;
+      color: #ffffff;
+    }
+    .btn-amber:hover { background: #b45309; }
+
+    .btn-light {
+      background: #ffffff;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+    .btn-light:hover { background: #f8fafc; }
+
+    .btn-danger-outline {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+    .btn-danger-outline:hover { background: #ffe4e6; }
+
+    /* Container Utama */
+    .main-wrap {
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Dropzone & Quick Bar */
+    .drop-bar {
+      background: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .drop-bar.drag-over {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-desc {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      color: #334155;
+      user-select: none;
+    }
+
+    .select-mini {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 8px;
+    }
+
+    .tabs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn:not(.active) .tab-badge {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       2. LAYOUT PREVIEW DENGAN SIDEBAR LOGO & PIKET CEPAT
+       ===================================================================== */
+    .preview-split {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .preview-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .side-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .side-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .logo-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .logo-thumb-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px dashed #94a3b8;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .logo-thumb-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* =====================================================================
+       3. KERTAS F4 (21cm x 33cm) & TABEL ROSTER KOMPAK 1 LEMBAR
+       ===================================================================== */
+    .preview-wrapper {
+      background: #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .f4-paper {
+      background: #ffffff;
+      color: #000000;
+      font-family: "Times New Roman", Times, serif;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      box-sizing: border-box;
+      padding: 6mm 7mm;
+      transition: width 0.2s ease;
+    }
+
+    /* F4 Portrait: 210mm x 330mm */
+    .f4-paper.portrait {
+      width: 210mm;
+      min-height: 330mm;
+    }
+
+    /* F4 Landscape: 330mm x 210mm */
+    .f4-paper.landscape {
+      width: 330mm;
+      min-height: 210mm;
+    }
+
+    /* Kop Surat dengan Logo Kiri & Kanan Kecil */
+    .kop-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      min-height: 36px;
+    }
+
+    .kop-logo-slot {
+      width: 42px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kop-logo-slot img {
+      max-width: 36px;
+      max-height: 36px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .kop-box {
+      flex: 1;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .kop-1 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .kop-2 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .kop-3 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Tabel Utama Roster */
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 6.3pt;
+      line-height: 1.05;
+    }
+
+    .f4-paper.landscape .roster-table {
+      font-size: 7.4pt;
+      line-height: 1.12;
+    }
+
+    .roster-table th,
+    .roster-table td {
+      border: 0.75pt solid #000000;
+      padding: 1.2px 1px;
+      text-align: center;
+      vertical-align: middle;
+      overflow: hidden;
+      white-space: nowrap;
+      height: 12.3px;
+    }
+
+    .f4-paper.landscape .roster-table th,
+    .f4-paper.landscape .roster-table td {
+      height: 14px;
+      padding: 1.8px 2px;
+    }
+
+    /* Header Utama */
+    .th-main {
+      background-color: #e2e8f0;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    /* Warna Tingkat Kelas VII, VIII, IX */
+    .th-k7 {
+      background-color: #dbeafe !important;
+      color: #1e3a8a !important;
+      font-weight: 700;
+    }
+    .td-k7 {
+      background-color: #eff6ff;
+      color: #000000;
+    }
+
+    .th-k8 {
+      background-color: #dcfce7 !important;
+      color: #14532d !important;
+      font-weight: 700;
+    }
+    .td-k8 {
+      background-color: #f0fdf4;
+      color: #000000;
+    }
+
+    .th-k9 {
+      background-color: #fef3c7 !important;
+      color: #78350f !important;
+      font-weight: 700;
+    }
+    .td-k9 {
+      background-color: #fffbeb;
+      color: #000000;
+    }
+
+    /* Header Pengulang Hari Selasa - Sabtu */
+    .repeat-hdr th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      font-size: 6pt;
+      height: 12px;
+    }
+
+    .f4-paper.landscape .repeat-hdr th {
+      font-size: 7pt;
+    }
+
+    /* Kolom Hari Vertikal */
+    .day-cell {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      font-size: 6.5pt;
+      background-color: #f8fafc;
+      padding: 2px 0 !important;
+    }
+
+    /* Baris Istirahat & MBG */
+    .break-row td {
+      background-color: #f1f5f9 !important;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      font-size: 6pt;
+      height: 11.5px;
+    }
+
+    /* Sel Kegiatan (Upacara, Yasin, Senam) */
+    .activity-cell {
+      background-color: #fee2e2 !important;
+      color: #7f1d1d !important;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* Sel Piket */
+    .piket-cell {
+      font-weight: 700;
+      font-size: 5.9pt;
+      background-color: #ffffff;
+      cursor: text;
+    }
+    .piket-cell:focus {
+      outline: 1.5px solid #2563eb;
+      background-color: #eff6ff;
+    }
+
+    /* Footer Keterangan & Tanda Tangan */
+    .footer-grid {
+      margin-top: 5px;
+      display: grid;
+      grid-template-columns: 44% 26% 30%;
+      gap: 6px;
+      font-size: 6.7pt;
+      line-height: 1.18;
+      color: #000000;
+    }
+
+    .f4-paper.landscape .footer-grid {
+      font-size: 7.5pt;
+      margin-top: 8px;
+    }
+
+    .legend-title {
+      font-weight: 700;
+      text-decoration: underline;
+      margin-bottom: 2px;
+    }
+
+    .legend-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px 4px;
+    }
+
+    .teacher-legend-box {
+      margin-top: 3px;
+      padding-top: 2px;
+      border-top: 0.5pt solid #94a3b8;
+      font-size: 5.5pt;
+      line-height: 1.14;
+    }
+
+    .sign-box { padding-left: 6px; }
+    .sign-space { height: 26px; }
+    .sign-name { font-weight: 700; text-decoration: underline; }
+
+    /* =====================================================================
+       4. TAB REKAP, SARAN PIKET & PENGATURAN UI
+       ===================================================================== */
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label { font-size: 11.5px; color: #64748b; font-weight: 600; }
+    .stat-val { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+
+    .rekap-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .rekap-layout { grid-template-columns: 1fr; }
+    }
+
+    .ui-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .ui-table th, .ui-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 7px 9px;
+      text-align: left;
+    }
+
+    .ui-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .badge-cls {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 1px 2px 1px 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .field-group { margin-bottom: 10px; }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #0f172a;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    /* Chip Guru Pengecualian & Saran Piket */
+    .exclude-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .chip-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-check.excluded {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .piket-candidate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      margin: 2px 3px 2px 0;
+    }
+
+    /* Toast Notification */
+    #toast-box {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      border-left: 4px solid #10b981;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    .toast-item.error {
+      border-left-color: #ef4444;
+      background: #450a0a;
+    }
+
+    /* =====================================================================
+       5. ATURAN CETAK 1 HALAMAN KERTAS F4 (21cm x 33cm)
+       ===================================================================== */
+    @page {
+      size: 210mm 330mm;
+      margin: 5mm 6mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .main-wrap { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      .preview-split { display: block !important; }
+      .preview-wrapper { background: #ffffff !important; padding: 0 !important; overflow: visible !important; }
+      .f4-paper {
+        box-shadow: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+      }
+      .roster-table th,
+      .roster-table td {
+        height: 11.7px !important;
+        font-size: 6pt !important;
+        padding: 1px 1px !important;
+      }
+      .footer-grid { margin-top: 4px !important; font-size: 6.4pt !important; }
+      .sign-space { height: 22px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-box"></div>
+
+  <!-- TOP NAVBAR -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">
+            aSc TimeTables XML &rarr; Excel (.XLS) &amp; Cetak F4
+            <span class="badge-offline">100% Offline Ready</span>
+          </h1>
+          <p class="brand-sub">SMP Negeri 2 Kualasimpang &bull; Logo Kop Kiri/Kanan &bull; Saran Piket Otomatis &bull; Skala 1 Lembar F4 (21 &times; 33 cm)</p>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" class="btn btn-dark" onclick="loadBuiltInXML()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+          <span>Data Contoh (jan 2027.xml)</span>
+        </button>
+
+        <label class="btn btn-blue">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>Upload File .XML</span>
+          <input type="file" id="xml-file-input" accept=".xml" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+
+        <button type="button" class="btn btn-green" onclick="exportToExcelF4()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+          <span>Unduh .XLS (Format F4)</span>
+        </button>
+
+        <button type="button" class="btn btn-teal" onclick="saveOfflineApp()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          <span>Simpan Aplikasi Offline (.HTML)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-wrap">
+
+    <!-- Dropzone & Quick Controls -->
+    <div id="drop-zone" class="drop-bar no-print">
+      <div class="status-left">
+        <div class="status-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        </div>
+        <div>
+          <div class="status-title">
+            <span id="status-filename">Memuat jan 2027.xml...</span>
+            <span id="status-badge" class="status-pill">16 Kelas &bull; Senin&ndash;Sabtu</span>
+          </div>
+          <div id="status-desc" class="status-desc">
+            Tarik &amp; lepas file <strong>.xml</strong> ekspor aSc TimeTables ke area ini atau klik <strong>Upload File .XML</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-right">
+        <label class="check-label" title="Pada hari Senin (Upacara), Jumat (Yasin), dan Sabtu (Senam), Period 1 XML ditempatkan ke Jam ke-2">
+          <input type="checkbox" id="chk-shift-period" checked onchange="toggleShiftPeriod(this.checked)" />
+          <span>Geser Period 1 XML &rarr; Jam 2 (Senin/Jumat/Sabtu)</span>
+        </label>
+
+        <span style="color:#cbd5e1;">|</span>
+
+        <label class="check-label">
+          <span>Orientasi F4:</span>
+          <select id="sel-orientation" class="select-mini" onchange="changeOrientation(this.value)">
+            <option value="portrait" selected>F4 Portrait (21 &times; 33 cm)</option>
+            <option value="landscape">F4 Landscape (33 &times; 21 cm)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-bar no-print">
+      <div class="tabs-list">
+        <button type="button" id="tab-btn-preview" class="tab-btn active" onclick="switchTab('preview')">
+          <span>1. Pratinjau Roster (1 Lembar F4)</span>
+        </button>
+        <button type="button" id="tab-btn-piket" class="tab-btn" onclick="switchTab('piket')">
+          <span>2. Saran Guru Piket Otomatis</span>
+        </button>
+        <button type="button" id="tab-btn-rekap" class="tab-btn" onclick="switchTab('rekap')">
+          <span>3. Rekap Jam Mengajar Guru</span>
+          <span id="badge-teacher-count" class="tab-badge">0</span>
+        </button>
+        <button type="button" id="tab-btn-settings" class="tab-btn" onclick="switchTab('settings')">
+          <span>4. Pengaturan Kop, Logo, Waktu &amp; TTD</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-light" onclick="printF4Sheet()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        <span>Cetak / PDF (1 Lembar F4)</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: PRATINJAU ROSTER F4 DENGAN SIDEBAR LOGO & PIKET -->
+    <section id="tab-preview" class="tab-panel">
+      <div class="preview-split">
+        <!-- Sidebar Cepat: Upload Logo & Piket Harian -->
+        <aside class="side-panel no-print">
+          <div>
+            <div class="side-section-title">
+              <span>Logo Kop Surat (Kecil)</span>
+              <span style="font-size:10px; color:#64748b;">Max 36px</span>
+            </div>
+            <div class="logo-upload-grid">
+              <!-- Logo Kiri -->
+              <div class="logo-card">
+                <span style="font-size:11px; font-weight:700; color:#334155;">Kiri Atas</span>
+                <div id="thumb-logo-left" class="logo-thumb-box">Kosong</div>
+                <label class="btn btn-light" style="padding:4px 8px; font-size:11px; width:100%; justify-content:center;">
+                  <span>Upload</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('left', event)" />
+                </label>
+                <button type="button" id="btn-del-logo-left" class="btn btn-danger-outline hidden" style="padding:3px 6px; font-size:10px; width:100%; justify-content:center;" onclick="removeLogo('left')">Hapus</button>
+              </div>
+
+              <!-- Logo Kanan -->
+              <div class="logo-card">
+                <span style="font-size:11px; font-weight:700; color:#334155;">Kanan Atas</span>
+                <div id="thumb-logo-right" class="logo-thumb-box">Kosong</div>
+                <label class="btn btn-light" style="padding:4px 8px; font-size:11px; width:100%; justify-content:center;">
+                  <span>Upload</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('right', event)" />
+                </label>
+                <button type="button" id="btn-del-logo-right" class="btn btn-danger-outline hidden" style="padding:3px 6px; font-size:10px; width:100%; justify-content:center;" onclick="removeLogo('right')">Hapus</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="side-section-title">
+              <span>Guru Piket (Tanpa Pengulangan)</span>
+              <button type="button" class="btn btn-amber" style="padding:3px 7px; font-size:10px;" onclick="applyRecommendedPiket()" title="Isi otomatis berdasarkan jam mengajar paling sedikit & 1x seminggu">Saran Auto</button>
+            </div>
+            <p style="font-size:10.5px; color:#64748b; margin:0 0 8px 0; line-height:1.3;">
+              Jika diisi 5 kode guru, hanya 5 baris jam pelajaran pertama yang terisi (baris berikutnya kosong).
+            </p>
+            <div id="quick-piket-sidebar"></div>
+          </div>
+        </aside>
+
+        <!-- Kertas F4 -->
+        <div class="preview-wrapper">
+          <div id="f4-paper-container" class="f4-paper portrait">
+            <!-- Tabel Roster Dirender Dinamis -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SARAN GURU PIKET OTOMATIS -->
+    <section id="tab-piket" class="tab-panel hidden">
+      <div class="form-grid" style="grid-template-columns: 1fr 1.6fr;">
+        <!-- Panel Parameter Saran Otomatis -->
+        <div class="panel-card">
+          <div style="border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:12px;">
+            <strong style="font-size:14px;">Aturan &amp; Filter Saran Guru Piket</strong>
+            <div style="font-size:11.5px; color:#64748b; margin-top:2px;">
+              Memprioritaskan guru dengan <strong>jam mengajar paling sedikit</strong> pada hari tersebut dan memastikan <strong>1 guru hanya piket 1 kali dalam seminggu</strong>.
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="field-group">
+            <div>
+              <label class="field-label">Maks. Piket Senin&ndash;Kamis</label>
+              <input type="number" id="cfg-maxPiketNormal" class="field-input" min="1" max="8" value="5" onchange="updatePiketRule('maxNormal', this.value)" />
+            </div>
+            <div>
+              <label class="field-label">Maks. Piket Jumat&ndash;Sabtu</label>
+              <input type="number" id="cfg-maxPiketShort" class="field-input" min="1" max="6" value="4" onchange="updatePiketRule('maxShort', this.value)" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="check-label">
+              <input type="checkbox" id="cfg-includeZeroHours" checked onchange="updatePiketRule('includeZeroHours', this.checked)" />
+              <span>Sertakan guru dengan <strong>0 jam mengajar</strong> (libur/kosong) di hari tersebut</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Pengecualian Guru (Centang untuk tidak dimasukkan saran piket):</label>
+            <div id="piket-exclude-list" class="exclude-grid"></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+            <button type="button" class="btn btn-amber" style="flex:1; justify-content:center;" onclick="applyRecommendedPiket()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span>Terapkan Saran ke Jadwal</span>
+            </button>
+            <button type="button" class="btn btn-light" onclick="refreshPiketRecommendationView()">Hitung Ulang</button>
+          </div>
+        </div>
+
+        <!-- Panel Hasil Analisis & Editor Manual -->
+        <div class="panel-card" style="overflow-x:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+            <div>
+              <strong style="font-size:14px;">Hasil Rekomendasi &amp; Editor Manual Piket Mingguan</strong>
+              <div style="font-size:11.5px; color:#64748b;">Anda bebas mengedit kode guru pada kolom <strong>Piket Terpilih (Bisa Diedit)</strong> untuk menyesuaikan kondisi tertentu.</div>
+            </div>
+          </div>
+
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th style="width:75px;">Hari</th>
+                <th>Saran Otomatis (Kode &amp; Beban JP Hari Itu)</th>
+                <th style="width:230px;">Piket Terpilih (Bisa Diedit)</th>
+                <th style="width:65px; text-align:center;">Terisi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-piket-recommendation"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REKAP JAM MENGAJAR GURU -->
+    <section id="tab-rekap" class="tab-panel hidden">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Rombel / Kelas</div>
+          <div id="stat-total-classes" class="stat-val">16</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Guru Terjadwal</div>
+          <div id="stat-total-teachers" class="stat-val" style="color:#2563eb;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Slot Pelajaran Terpasang</div>
+          <div id="stat-total-jp" class="stat-val" style="color:#059669;">0 JP</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Kode Mata Pelajaran</div>
+          <div class="stat-val" style="color:#d97706;">1 &ndash; 12</div>
+        </div>
+      </div>
+
+      <div class="rekap-layout">
+        <div class="panel-card" style="overflow-x:auto;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div>
+              <strong style="font-size:14px;">Pembagian Tugas Mengajar &amp; Total JP Per Guru</strong>
+              <div style="font-size:11.5px; color:#64748b;">Dihitung otomatis dari kartu pelajaran yang terpasang pada jadwal XML.</div>
+            </div>
+            <input type="text" id="teacher-search" class="field-input" style="width:220px;" placeholder="Cari kode / nama guru..." oninput="renderTeacherRecap()" />
+          </div>
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th style="width:36px; text-align:center;">No</th>
+                <th style="width:55px;">Kode</th>
+                <th>Nama Guru</th>
+                <th>Mata Pelajaran</th>
+                <th>Rincian Kelas (JP)</th>
+                <th style="width:72px; text-align:center;">Total JP</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-teacher-recap"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-card" style="overflow-x:auto;">
+          <div style="margin-bottom:10px;">
+            <strong style="font-size:14px;">Distribusi JP Per Mata Pelajaran</strong>
+            <div style="font-size:11.5px; color:#64748b;">Kode angka 1&ndash;12 sesuai standar sekolah.</div>
+          </div>
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th style="width:55px; text-align:center;">Kode</th>
+                <th>Mata Pelajaran</th>
+                <th style="text-align:center;">Guru</th>
+                <th style="text-align:center;">Total JP</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-subject-recap"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PENGATURAN HEADER, LOGO, WAKTU & TANDA TANGAN -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="form-grid">
+        <!-- Kop, Logo & Tanda Tangan -->
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:12px;">
+            <strong style="font-size:14px;">Kop Judul, Logo &amp; Blok Tanda Tangan</strong>
+            <button type="button" class="btn btn-light" style="padding:4px 10px; font-size:11px;" onclick="resetSettingsToDefault()">Reset Default</button>
+          </div>
+
+          <div class="logo-upload-grid" style="margin-bottom:12px;">
+            <div class="logo-card">
+              <span style="font-size:11.5px; font-weight:700;">Logo Kiri Atas</span>
+              <div id="settings-thumb-left" class="logo-thumb-box">Kosong</div>
+              <div style="display:flex; gap:5px;">
+                <label class="btn btn-blue" style="padding:4px 9px; font-size:11px;">
+                  <span>Pilih Gambar</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('left', event)" />
+                </label>
+                <button type="button" id="settings-del-left" class="btn btn-danger-outline hidden" style="padding:4px 8px; font-size:11px;" onclick="removeLogo('left')">Hapus</button>
+              </div>
+            </div>
+
+            <div class="logo-card">
+              <span style="font-size:11.5px; font-weight:700;">Logo Kanan Atas</span>
+              <div id="settings-thumb-right" class="logo-thumb-box">Kosong</div>
+              <div style="display:flex; gap:5px;">
+                <label class="btn btn-blue" style="padding:4px 9px; font-size:11px;">
+                  <span>Pilih Gambar</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('right', event)" />
+                </label>
+                <button type="button" id="settings-del-right" class="btn btn-danger-outline hidden" style="padding:4px 8px; font-size:11px;" onclick="removeLogo('right')">Hapus</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Judul Baris 1</label>
+            <input type="text" id="cfg-title1" class="field-input" oninput="updateConfig('title1', this.value)" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Nama Sekolah (Baris 2)</label>
+            <input type="text" id="cfg-title2" class="field-input" oninput="updateConfig('title2', this.value)" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Semester &amp; Tahun Pelajaran (Baris 3)</label>
+            <input type="text" id="cfg-title3" class="field-input" oninput="updateConfig('title3', this.value)" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0;">
+            <div class="field-group">
+              <label class="field-label">Jabatan Penandatangan Kiri</label>
+              <input type="text" id="cfg-leftRole" class="field-input" oninput="updateConfig('leftRole', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Tempat &amp; Tanggal (Kanan)</label>
+              <input type="text" id="cfg-rightDate" class="field-input" oninput="updateConfig('rightDate', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Nama Kepala Sekolah</label>
+              <input type="text" id="cfg-ksName" class="field-input" oninput="updateConfig('ksName', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Jabatan Penandatangan Kanan</label>
+              <input type="text" id="cfg-rightRole" class="field-input" oninput="updateConfig('rightRole', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">NIP Kepala Sekolah</label>
+              <input type="text" id="cfg-ksNip" class="field-input" oninput="updateConfig('ksNip', this.value)" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Nama Waka Kurikulum</label>
+              <input type="text" id="cfg-wakaName" class="field-input" oninput="updateConfig('wakaName', this.value)" />
+            </div>
+            <div class="field-group" style="grid-column: 2;">
+              <label class="field-label">NIP Waka Kurikulum</label>
+              <input type="text" id="cfg-wakaNip" class="field-input" oninput="updateConfig('wakaNip', this.value)" />
+            </div>
+          </div>
+
+          <label class="check-label" style="margin-top:8px;">
+            <input type="checkbox" id="cfg-showTeacherLegend" checked onchange="updateConfig('showTeacherLegend', this.checked)" />
+            <span>Tampilkan Daftar Singkatan Kode Guru di Footer Kiri</span>
+          </label>
+        </div>
+
+        <!-- Editor Slot Waktu & Kegiatan -->
+        <div class="panel-card" style="overflow-x:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+            <div>
+              <strong style="font-size:14px;">Struktur Waktu &amp; Kegiatan Harian</strong>
+              <div style="font-size:11.5px; color:#64748b;">Sesuaikan jam mulai, jam selesai, atau label kegiatan per hari.</div>
+            </div>
+            <select id="sel-day-editor" class="select-mini" onchange="renderTimeSlotEditor()">
+              <option value="SENIN">SENIN</option>
+              <option value="SELASA">SELASA</option>
+              <option value="RABU">RABU</option>
+              <option value="KAMIS">KAMIS</option>
+              <option value="JUM'AT">JUM'AT</option>
+              <option value="SABTU">SABTU</option>
+            </select>
+          </div>
+          <table class="ui-table">
+            <thead>
+              <tr>
+                <th style="width:110px;">Tipe Baris</th>
+                <th style="width:65px;">Jam Ke</th>
+                <th style="width:95px;">Mulai</th>
+                <th style="width:95px;">Selesai</th>
+                <th>Label Kegiatan Khusus (jika bukan KBM)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-slot-editor"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. KONSTANTA & KONFIGURASI SMP NEGERI 2 KUALASIMPANG
+    // =========================================================================
+    const STANDARD_CLASSES = [
+      'VIIA', 'VIIB', 'VIIC', 'VIID', 'VIIE',
+      'VIIIA', 'VIIIB', 'VIIIC', 'VIIID', 'VIIIE', 'VIIIF',
+      'IXA', 'IXB', 'IXC', 'IXD', 'IXE'
+    ];
+
+    const DAY_ORDER = ['SENIN', 'SELASA', 'RABU', 'KAMIS', "JUM'AT", 'SABTU'];
+
+    const SUBJECT_LEGEND = [
+      { code: '1', name: 'PAI' },
+      { code: '2', name: 'PKn' },
+      { code: '3', name: 'B. Indonesia' },
+      { code: '4', name: 'Matematika' },
+      { code: '5', name: 'IPA' },
+      { code: '6', name: 'IPS' },
+      { code: '7', name: 'B. Inggris' },
+      { code: '8', name: 'Seni Budaya' },
+      { code: '9', name: 'PJOK' },
+      { code: '10', name: 'Prakarya' },
+      { code: '11', name: 'Informatika' },
+      { code: '12', name: 'BK' }
+    ];
+
+    function getClassTier(clsName) {
+      const upper = (clsName || '').toUpperCase();
+      if (upper.startsWith('VIII')) return 'k8';
+      if (upper.startsWith('VII')) return 'k7';
+      if (upper.startsWith('IX')) return 'k9';
+      return 'k7';
+    }
+
+    function getClassTierColors(clsName) {
+      const tier = getClassTier(clsName);
+      if (tier === 'k7') return { thBg: '#dbeafe', thText: '#1e3a8a', tdBg: '#eff6ff' };
+      if (tier === 'k8') return { thBg: '#dcfce7', thText: '#14532d', tdBg: '#f0fdf4' };
+      return { thBg: '#fef3c7', thText: '#78350f', tdBg: '#fffbeb' };
+    }
+
+    function createDefaultDayTemplates() {
+      return {
+        'SENIN': [
+          { type: 'activity', jamKe: '1', start: '07:30', end: '08:10', label: 'UPACARA BENDERA', xmlPeriod: 1 },
+          { type: 'lesson',   jamKe: '2', start: '08:10', end: '08:50', label: '', xmlPeriod: 2 },
+          { type: 'lesson',   jamKe: '3', start: '08:50', end: '09:30', label: '', xmlPeriod: 3 },
+          { type: 'lesson',   jamKe: '4', start: '09:30', end: '10:10', label: '', xmlPeriod: 4 },
+          { type: 'break',    jamKe: '',  start: '10:10', end: '10:30', label: 'ISTIRAHAT' },
+          { type: 'lesson',   jamKe: '5', start: '10:30', end: '11:10', label: '', xmlPeriod: 5 },
+          { type: 'lesson',   jamKe: '6', start: '11:10', end: '11:50', label: '', xmlPeriod: 6 },
+          { type: 'break',    jamKe: '',  start: '11:50', end: '12:10', label: 'MBG (MAKAN BERGIZI GRATIS)' },
+          { type: 'lesson',   jamKe: '7', start: '12:10', end: '12:50', label: '', xmlPeriod: 7 },
+          { type: 'lesson',   jamKe: '8', start: '12:50', end: '13:30', label: '', xmlPeriod: 8 }
+        ],
+        'SELASA': [
+          { type: 'lesson',   jamKe: '1', start: '07:45', end: '08:25', label: '', xmlPeriod: 1 },
+          { type: 'lesson',   jamKe: '2', start: '08:25', end: '09:05', label: '', xmlPeriod: 2 },
+          { type: 'lesson',   jamKe: '3', start: '09:05', end: '09:45', label: '', xmlPeriod: 3 },
+          { type: 'lesson',   jamKe: '4', start: '09:45', end: '10:25', label: '', xmlPeriod: 4 },
+          { type: 'break',    jamKe: '',  start: '10:25', end: '10:45', label: 'ISTIRAHAT' },
+          { type: 'lesson',   jamKe: '5', start: '10:45', end: '11:25', label: '', xmlPeriod: 5 },
+          { type: 'lesson',   jamKe: '6', start: '11:25', end: '12:05', label: '', xmlPeriod: 6 },
+          { type: 'break',    jamKe: '',  start: '12:05', end: '12:25', label: 'MBG (MAKAN BERGIZI GRATIS)' },
+          { type: 'lesson',   jamKe: '7', start: '12:25', end: '13:00', label: '', xmlPeriod: 7 },
+          { type: 'lesson',   jamKe: '8', start: '13:00', end: '13:35', label: '', xmlPeriod: 8 }
+        ],
+        'RABU': [
+          { type: 'lesson',   jamKe: '1', start: '07:45', end: '08:25', label: '', xmlPeriod: 1 },
+          { type: 'lesson',   jamKe: '2', start: '08:25', end: '09:05', label: '', xmlPeriod: 2 },
+          { type: 'lesson',   jamKe: '3', start: '09:05', end: '09:45', label: '', xmlPeriod: 3 },
+          { type: 'lesson',   jamKe: '4', start: '09:45', end: '10:25', label: '', xmlPeriod: 4 },
+          { type: 'break',    jamKe: '',  start: '10:25', end: '10:45', label: 'ISTIRAHAT' },
+          { type: 'lesson',   jamKe: '5', start: '10:45', end: '11:25', label: '', xmlPeriod: 5 },
+          { type: 'lesson',   jamKe: '6', start: '11:25', end: '12:05', label: '', xmlPeriod: 6 },
+          { type: 'break',    jamKe: '',  start: '12:05', end: '12:25', label: 'MBG (MAKAN BERGIZI GRATIS)' },
+          { type: 'lesson',   jamKe: '7', start: '12:25', end: '13:00', label: '', xmlPeriod: 7 },
+          { type: 'lesson',   jamKe: '8', start: '13:00', end: '13:35', label: '', xmlPeriod: 8 }
+        ],
+        'KAMIS': [
+          { type: 'lesson',   jamKe: '1', start: '07:45', end: '08:25', label: '', xmlPeriod: 1 },
+          { type: 'lesson',   jamKe: '2', start: '08:25', end: '09:05', label: '', xmlPeriod: 2 },
+          { type: 'lesson',   jamKe: '3', start: '09:05', end: '09:45', label: '', xmlPeriod: 3 },
+          { type: 'lesson',   jamKe: '4', start: '09:45', end: '10:25', label: '', xmlPeriod: 4 },
+          { type: 'break',    jamKe: '',  start: '10:25', end: '10:45', label: 'ISTIRAHAT' },
+          { type: 'lesson',   jamKe: '5', start: '10:45', end: '11:25', label: '', xmlPeriod: 5 },
+          { type: 'lesson',   jamKe: '6', start: '11:25', end: '12:05', label: '', xmlPeriod: 6 },
+          { type: 'break',    jamKe: '',  start: '12:05', end: '12:25', label: 'MBG (MAKAN BERGIZI GRATIS)' },
+          { type: 'lesson',   jamKe: '7', start: '12:25', end: '13:00', label: '', xmlPeriod: 7 },
+          { type: 'lesson',   jamKe: '8', start: '13:00', end: '13:35', label: '', xmlPeriod: 8 }
+        ],
+        "JUM'AT": [
+          { type: 'activity', jamKe: '1', start: '07:30', end: '08:10', label: 'MEMBACA YASIN', xmlPeriod: 1 },
+          { type: 'lesson',   jamKe: '2', start: '08:10', end: '08:50', label: '', xmlPeriod: 2 },
+          { type: 'lesson',   jamKe: '3', start: '08:50', end: '09:30', label: '', xmlPeriod: 3 },
+          { type: 'lesson',   jamKe: '4', start: '09:30', end: '10:10', label: '', xmlPeriod: 4 },
+          { type: 'break',    jamKe: '',  start: '10:10', end: '10:30', label: 'ISTIRAHAT DAN MBG' },
+          { type: 'lesson',   jamKe: '5', start: '10:30', end: '11:05', label: '', xmlPeriod: 5 },
+          { type: 'lesson',   jamKe: '6', start: '11:05', end: '11:40', label: '', xmlPeriod: 6 }
+        ],
+        'SABTU': [
+          { type: 'activity', jamKe: '1', start: '07:30', end: '08:10', label: 'SENAM PAGI', xmlPeriod: 1 },
+          { type: 'lesson',   jamKe: '2', start: '08:10', end: '08:50', label: '', xmlPeriod: 2 },
+          { type: 'lesson',   jamKe: '3', start: '08:50', end: '09:30', label: '', xmlPeriod: 3 },
+          { type: 'lesson',   jamKe: '4', start: '09:30', end: '10:10', label: '', xmlPeriod: 4 },
+          { type: 'break',    jamKe: '',  start: '10:10', end: '10:30', label: 'ISTIRAHAT' },
+          { type: 'lesson',   jamKe: '5', start: '10:30', end: '11:10', label: '', xmlPeriod: 5 },
+          { type: 'lesson',   jamKe: '6', start: '11:10', end: '11:50', label: '', xmlPeriod: 6 }
+        ]
+      };
+    }
+
+    const appState = {
+      fileName: 'jan 2027.xml',
+      shiftPeriodOnSpecialDays: true,
+      orientation: 'portrait',
+      classes: [...STANDARD_CLASSES],
+      teachersMap: {},
+      subjectsMap: {},
+      classesMap: {},
+      lessonsMap: {},
+      cards: [],
+      scheduleGrid: {},
+      piketGrid: {},
+      dayTemplates: createDefaultDayTemplates(),
+      piketRules: {
+        maxNormal: 5,
+        maxShort: 4,
+        includeZeroHours: true,
+        excludedCodes: ['PUSTAKA']
+      },
+      config: {
+        logoLeft: '',
+        logoRight: '',
+        title1: 'ROSTER PELAJARAN & PEMBAGIAN TUGAS MENGAJAR GURU',
+        title2: 'SMP NEGERI 2 KUALASIMPANG',
+        title3: 'SEMESTER GENAP TAHUN PELAJARAN 2026/2027',
+        leftRole: 'Kepala SMP Negeri 2 Kualasimpang,',
+        ksName: 'RUDIARDI, M.PD',
+        ksNip: 'NIP. 19711114 199801 1001',
+        rightDate: 'Kualasimpang, 4 Januari 2027',
+        rightRole: 'Wakil Kepala Sekolah Bid. Kurikulum,',
+        wakaName: 'NASRUL ELMI, M.PD',
+        wakaNip: 'NIP. 19841026 200904 1002',
+        showTeacherLegend: true,
+        dailyPiket: {
+          'SENIN': 'AH, BT, MR, ST, RN',
+          'SELASA': 'KY, NV, TW, ZD, NR',
+          'RABU': 'SY, DS, RL, AN, NM',
+          'KAMIS': 'DW, DV, IR, SR, ES',
+          "JUM'AT": 'YS, SP, AG, FZ',
+          'SABTU': 'SF, IS, SV, IB'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. BUILT-IN DEFAULT XML DATA (jan 2027.xml — 16 Kelas, 31 Guru, 37 Subjek)
+    // =========================================================================
+    function buildDefaultXML() {
+      const teachers = [
+        { id: 'T01', short: 'FT', name: 'Fatimah, S.Pd.I' },
+        { id: 'T02', short: 'JA', name: 'Jamilah, S.Ag' },
+        { id: 'T03', short: 'AH', name: 'Ahmad Hidayat, S.Pd' },
+        { id: 'T04', short: 'BT', name: 'Bachtiar, S.Pd' },
+        { id: 'T05', short: 'MR', name: 'Mariana, M.Pd' },
+        { id: 'T06', short: 'ST', name: 'Siti Aminah, S.Pd' },
+        { id: 'T07', short: 'RN', name: 'Rina Marlina, S.Pd' },
+        { id: 'T08', short: 'KY', name: 'Khairiyah, S.Pd' },
+        { id: 'T09', short: 'NV', name: 'Novita Sari, M.Pd' },
+        { id: 'T10', short: 'TW', name: 'Tri Wahyuni, S.Pd' },
+        { id: 'T11', short: 'ZD', name: 'Zulfikar, S.Pd' },
+        { id: 'T12', short: 'NR', name: 'Nurhayati, S.Pd' },
+        { id: 'T13', short: 'SY', name: 'Syahrul, S.Pd' },
+        { id: 'T14', short: 'DS', name: 'Desi Susanti, S.Pd' },
+        { id: 'T15', short: 'RL', name: 'Roslina, S.Pd' },
+        { id: 'T16', short: 'AN', name: 'Anwar, S.Pd' },
+        { id: 'T17', short: 'NM', name: 'Nuraini, M.Pd' },
+        { id: 'T18', short: 'DW', name: 'Dewi Sartika, S.Pd' },
+        { id: 'T19', short: 'DV', name: 'Devi Yanti, S.Pd' },
+        { id: 'T20', short: 'IR', name: 'Irawati, S.Pd' },
+        { id: 'T21', short: 'SR', name: 'Suryani, S.Pd' },
+        { id: 'T22', short: 'YS', name: 'Yusnidar, S.Pd' },
+        { id: 'T23', short: 'SP', name: 'Supriadi, S.Pd' },
+        { id: 'T24', short: 'AG', name: 'Agus Salim, S.Pd' },
+        { id: 'T25', short: 'FZ', name: 'Fauziah, S.Pd' },
+        { id: 'T26', short: 'SF', name: 'Safrina, S.Pd' },
+        { id: 'T27', short: 'IS', name: 'Ismayanti, S.Pd' },
+        { id: 'T28', short: 'SV', name: 'Silvia, S.Pd' },
+        { id: 'T29', short: 'IB', name: 'Ibrahim, S.Pd' },
+        { id: 'T30', short: 'ES', name: 'Eka Saputra, S.Kom' },
+        { id: 'T31', short: 'NE', name: 'Nasrul Elmi, M.Pd' }
+      ];
+
+      const subjects = [
+        { id: 'S01', short: 'FT1',     name: '1-PAI' },
+        { id: 'S02', short: 'JA1',     name: '1-PAI' },
+        { id: 'S03', short: 'YS1',     name: '1-PAI' },
+        { id: 'S04', short: 'AH2',     name: '2-PKn' },
+        { id: 'S05', short: 'BT2',     name: '2-PKn' },
+        { id: 'S06', short: 'SP2',     name: '2-PKn' },
+        { id: 'S07', short: 'MR3',     name: '3-B. Indonesia' },
+        { id: 'S08', short: 'ST3',     name: '3-B. Indonesia' },
+        { id: 'S09', short: 'RN3',     name: '3-B. Indonesia' },
+        { id: 'S10', short: 'JA3',     name: '3-B. Indonesia' },
+        { id: 'S11', short: 'KY4',     name: '4-Matematika' },
+        { id: 'S12', short: 'NV4',     name: '4-Matematika' },
+        { id: 'S13', short: 'TW4',     name: '4-Matematika' },
+        { id: 'S14', short: 'NE4',     name: '4-Matematika' },
+        { id: 'S15', short: 'DS5',     name: '5-IPA' },
+        { id: 'S16', short: 'RL5',     name: '5-IPA' },
+        { id: 'S17', short: 'NM5',     name: '5-IPA' },
+        { id: 'S18', short: 'DW6',     name: '6-IPS' },
+        { id: 'S19', short: 'DV6',     name: '6-IPS' },
+        { id: 'S20', short: 'IR6',     name: '6-IPS' },
+        { id: 'S21', short: 'SR7',     name: '7-B. Inggris' },
+        { id: 'S22', short: 'AG7',     name: '7-B. Inggris' },
+        { id: 'S23', short: 'FZ7',     name: '7-B. Inggris' },
+        { id: 'S24', short: 'NR8',     name: '8-Seni Budaya' },
+        { id: 'S25', short: 'SF8',     name: '8-Seni Budaya' },
+        { id: 'S26', short: 'ZD9',     name: '9-PJOK' },
+        { id: 'S27', short: 'SY9',     name: '9-PJOK' },
+        { id: 'S28', short: 'AN9',     name: '9-PJOK' },
+        { id: 'S29', short: 'IS10',    name: '10-Prakarya' },
+        { id: 'S30', short: 'SV10',    name: '10-Prakarya' },
+        { id: 'S31', short: 'ES11',    name: '11-Informatika' },
+        { id: 'S32', short: 'IB11',    name: '11-Informatika' },
+        { id: 'S33', short: 'ST12',    name: '12-BK' },
+        { id: 'S34', short: 'PUSTAKA', name: 'Literasi Perpustakaan' },
+        { id: 'S35', short: 'UPC',     name: 'Upacara Bendera' },
+        { id: 'S36', short: 'Yasin',   name: 'Membaca Yasin' },
+        { id: 'S37', short: 'Senam',   name: 'Senam Pagi' }
+      ];
+
+      let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<timetable asctime="2027-01-04 07:30:00" importtype="database" options="export:idprefix:MY">\n`;
+      xml += `  <daysdefs columns="id,days,name,short">\n`;
+      xml += `    <daysdef id="D1" name="Senin" short="Sen" days="100000"/>\n`;
+      xml += `    <daysdef id="D2" name="Selasa" short="Sel" days="010000"/>\n`;
+      xml += `    <daysdef id="D3" name="Rabu" short="Rab" days="001000"/>\n`;
+      xml += `    <daysdef id="D4" name="Kamis" short="Kam" days="000100"/>\n`;
+      xml += `    <daysdef id="D5" name="Jumat" short="Jum" days="000010"/>\n`;
+      xml += `    <daysdef id="D6" name="Sabtu" short="Sab" days="000001"/>\n`;
+      xml += `  </daysdefs>\n`;
+
+      xml += `  <teachers columns="id,name,short">\n`;
+      teachers.forEach(t => {
+        xml += `    <teacher id="${t.id}" name="${t.name}" short="${t.short}"/>\n`;
+      });
+      xml += `  </teachers>\n`;
+
+      xml += `  <subjects columns="id,name,short">\n`;
+      subjects.forEach(s => {
+        xml += `    <subject id="${s.id}" name="${s.name}" short="${s.short}"/>\n`;
+      });
+      xml += `  </subjects>\n`;
+
+      xml += `  <classes columns="id,name,short">\n`;
+      STANDARD_CLASSES.forEach((cls, idx) => {
+        xml += `    <class id="C${idx + 1}" name="${cls}" short="${cls}"/>\n`;
+      });
+      xml += `  </classes>\n`;
+
+      const dayMasks = ['100000', '010000', '001000', '000100', '000010', '000001'];
+      const dayPeriods = [7, 8, 8, 8, 5, 5];
+
+      const classCurricula = STANDARD_CLASSES.map((cls, cIdx) => {
+        const tier = getClassTier(cls);
+        if (tier === 'k7') {
+          return [
+            'S01','S01','S01',
+            'S04','S04','S04',
+            'S07','S07','S07','S07','S07','S07',
+            'S11','S11','S11','S11','S11',
+            'S15','S15','S15','S15','S15',
+            'S18','S18','S18','S18',
+            'S21','S21','S21','S21',
+            'S24','S24',
+            'S26','S26',
+            'S29','S29',
+            'S31','S31',
+            'S33','S34','S34'
+          ];
+        } else if (tier === 'k8') {
+          return [
+            'S02','S02','S02',
+            'S05','S05','S05',
+            'S08','S08','S08','S08','S08','S08',
+            'S12','S12','S12','S12','S12',
+            'S16','S16','S16','S16','S16',
+            'S19','S19','S19','S19',
+            'S22','S22','S22','S22',
+            'S25','S25',
+            'S27','S27',
+            'S30','S30',
+            'S32','S32',
+            'S33','S34','S34'
+          ];
+        } else {
+          return [
+            'S03','S03','S03',
+            'S06','S06','S06',
+            cIdx % 2 === 0 ? 'S09' : 'S10', cIdx % 2 === 0 ? 'S09' : 'S10',
+            cIdx % 2 === 0 ? 'S09' : 'S10', cIdx % 2 === 0 ? 'S09' : 'S10',
+            cIdx % 2 === 0 ? 'S09' : 'S10', cIdx % 2 === 0 ? 'S09' : 'S10',
+            cIdx % 2 === 0 ? 'S13' : 'S14', cIdx % 2 === 0 ? 'S13' : 'S14',
+            cIdx % 2 === 0 ? 'S13' : 'S14', cIdx % 2 === 0 ? 'S13' : 'S14',
+            cIdx % 2 === 0 ? 'S13' : 'S14',
+            'S17','S17','S17','S17','S17',
+            'S20','S20','S20','S20',
+            'S23','S23','S23','S23',
+            'S24','S25',
+            'S28','S28',
+            'S29','S30',
+            'S31','S32',
+            'S33','S34','S34'
+          ];
+        }
+      });
+
+      let lessonsXml = `  <lessons columns="id,classids,subjectid,teacherids,periodsperweek">\n`;
+      let cardsXml = `  <cards columns="lessonid,period,days">\n`;
+      let lCounter = 1;
+      const classCursor = new Array(STANDARD_CLASSES.length).fill(0);
+
+      dayMasks.forEach((mask, dIdx) => {
+        const pCount = dayPeriods[dIdx];
+        for (let p = 1; p <= pCount; p++) {
+          for (let cIdx = 0; cIdx < STANDARD_CLASSES.length; cIdx++) {
+            const pool = classCurricula[cIdx];
+            const pick = (classCursor[cIdx] + (dIdx * 5) + (cIdx * 3)) % pool.length;
+            const sId = pool[pick];
+            classCursor[cIdx]++;
+
+            const sObj = subjects.find(s => s.id === sId);
+            const prefix = sObj.short.replace(/[0-9]/g, '');
+            const tObj = teachers.find(t => t.short === prefix);
+            const tId = tObj ? tObj.id : '';
+
+            const lId = `L${lCounter++}`;
+            lessonsXml += `    <lesson id="${lId}" classids="C${cIdx + 1}" subjectid="${sId}" teacherids="${tId}" periodsperweek="1"/>\n`;
+            cardsXml += `    <card lessonid="${lId}" period="${p}" days="${mask}"/>\n`;
+          }
+        }
+      });
+
+      lessonsXml += `  </lessons>\n`;
+      cardsXml += `  </cards>\n`;
+      xml += lessonsXml + cardsXml + `</timetable>`;
+      return xml;
+    }
+
+    // =========================================================================
+    // 3. PARSER XML aSc TimeTables
+    // =========================================================================
+    function decodeDayMask(daysAttr) {
+      if (!daysAttr) return null;
+      const d = daysAttr.trim();
+      if (d[0] === '1') return 'SENIN';
+      if (d[1] === '1') return 'SELASA';
+      if (d[2] === '1') return 'RABU';
+      if (d[3] === '1') return 'KAMIS';
+      if (d[4] === '1') return "JUM'AT";
+      if (d[5] === '1') return 'SABTU';
+      return null;
+    }
+
+    function parseAscXML(xmlText, sourceName) {
+      try {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+        if (xmlDoc.querySelector('parsererror')) {
+          throw new Error('Struktur XML tidak valid atau rusak.');
+        }
+
+        const teachersMap = {};
+        xmlDoc.querySelectorAll('teachers > teacher, teacher').forEach(el => {
+          const id = el.getAttribute('id');
+          if (id) {
+            teachersMap[id] = {
+              id,
+              name: el.getAttribute('name') || el.getAttribute('short') || id,
+              short: (el.getAttribute('short') || el.getAttribute('name') || id).trim()
+            };
+          }
+        });
+
+        const subjectsMap = {};
+        xmlDoc.querySelectorAll('subjects > subject, subject').forEach(el => {
+          const id = el.getAttribute('id');
+          if (id) {
+            subjectsMap[id] = {
+              id,
+              name: el.getAttribute('name') || '',
+              short: (el.getAttribute('short') || el.getAttribute('name') || id).trim()
+            };
+          }
+        });
+
+        const classesMap = {};
+        const foundClasses = [];
+        xmlDoc.querySelectorAll('classes > class, class').forEach(el => {
+          const id = el.getAttribute('id');
+          const cleanName = (el.getAttribute('short') || el.getAttribute('name') || '')
+            .trim().toUpperCase().replace(/\s+/g, '');
+          if (id && cleanName) {
+            classesMap[id] = { id, name: cleanName, short: cleanName };
+            if (!foundClasses.includes(cleanName)) foundClasses.push(cleanName);
+          }
+        });
+
+        const orderedClasses = [];
+        STANDARD_CLASSES.forEach(std => {
+          if (foundClasses.includes(std) || foundClasses.length === 0) {
+            orderedClasses.push(std);
+          }
+        });
+        foundClasses.forEach(fc => {
+          if (!orderedClasses.includes(fc)) orderedClasses.push(fc);
+        });
+
+        const lessonsMap = {};
+        xmlDoc.querySelectorAll('lessons > lesson, lesson').forEach(el => {
+          const id = el.getAttribute('id');
+          if (id) {
+            lessonsMap[id] = {
+              id,
+              subjectId: el.getAttribute('subjectid') || '',
+              classIds: (el.getAttribute('classids') || '').split(',').map(s => s.trim()).filter(Boolean),
+              teacherIds: (el.getAttribute('teacherids') || '').split(',').map(s => s.trim()).filter(Boolean),
+              periodsPerWeek: parseInt(el.getAttribute('periodsperweek') || '1', 10)
+            };
+          }
+        });
+
+        const cards = [];
+        const scheduleGrid = {};
+        DAY_ORDER.forEach(day => { scheduleGrid[day] = {}; });
+
+        xmlDoc.querySelectorAll('cards > card, card').forEach(el => {
+          const lessonId = el.getAttribute('lessonid');
+          const period = parseInt(el.getAttribute('period') || '0', 10);
+          const dayName = decodeDayMask(el.getAttribute('days'));
+          if (!lessonId || !period || !dayName) return;
+
+          const lesson = lessonsMap[lessonId];
+          if (!lesson) return;
+
+          const subj = subjectsMap[lesson.subjectId];
+          const codeText = subj ? subj.short : lesson.subjectId;
+
+          cards.push({ lessonId, day: dayName, period });
+          if (!scheduleGrid[dayName][period]) scheduleGrid[dayName][period] = {};
+
+          lesson.classIds.forEach(cId => {
+            const cObj = classesMap[cId];
+            if (cObj) {
+              const prev = scheduleGrid[dayName][period][cObj.name];
+              scheduleGrid[dayName][period][cObj.name] = prev && prev !== codeText
+                ? `${prev}/${codeText}`
+                : codeText;
+            }
+          });
+        });
+
+        appState.fileName = sourceName;
+        appState.classes = orderedClasses.length ? orderedClasses : [...STANDARD_CLASSES];
+        appState.teachersMap = teachersMap;
+        appState.subjectsMap = subjectsMap;
+        appState.classesMap = classesMap;
+        appState.lessonsMap = lessonsMap;
+        appState.cards = cards;
+        appState.scheduleGrid = scheduleGrid;
+
+        syncDailyPiketToGrid(false);
+
+        document.getElementById('status-filename').textContent = `File Aktif: ${sourceName}`;
+        document.getElementById('status-badge').textContent = `${appState.classes.length} Kelas • ${cards.length} Slot Jadwal`;
+        document.getElementById('status-desc').textContent = `Terbaca ${Object.keys(teachersMap).length} guru, ${Object.keys(subjectsMap).length} subjek, dan seluruh hari Senin–Sabtu lengkap dengan header kelas.`;
+
+        renderAll();
+        showToast(`Berhasil memuat "${sourceName}" (${cards.length} slot pelajaran).`);
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal memproses XML: ${err.message}`, true);
+      }
+    }
+
+    // =========================================================================
+    // 4. UPLOAD LOGO KIRI ATAS & KANAN ATAS
+    // =========================================================================
+    function handleLogoUpload(side, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Harap pilih file gambar (PNG, JPG, SVG, WebP).', true);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        if (side === 'left') {
+          appState.config.logoLeft = e.target.result;
+        } else {
+          appState.config.logoRight = e.target.result;
+        }
+        updateLogoThumbnails();
+        renderRosterPreview();
+        showToast(`Logo ${side === 'left' ? 'Kiri Atas' : 'Kanan Atas'} berhasil dipasang!`);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removeLogo(side) {
+      if (side === 'left') {
+        appState.config.logoLeft = '';
+      } else {
+        appState.config.logoRight = '';
+      }
+      updateLogoThumbnails();
+      renderRosterPreview();
+      showToast(`Logo ${side === 'left' ? 'Kiri Atas' : 'Kanan Atas'} dihapus.`);
+    }
+
+    function updateLogoThumbnails() {
+      const pairs = [
+        { side: 'left', data: appState.config.logoLeft, t1: 'thumb-logo-left', d1: 'btn-del-logo-left', t2: 'settings-thumb-left', d2: 'settings-del-left' },
+        { side: 'right', data: appState.config.logoRight, t1: 'thumb-logo-right', d1: 'btn-del-logo-right', t2: 'settings-thumb-right', d2: 'settings-del-right' }
+      ];
+
+      pairs.forEach(p => {
+        const htmlContent = p.data ? `<img src="${p.data}" alt="Logo ${p.side}" />` : 'Kosong';
+        [p.t1, p.t2].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = htmlContent;
+        });
+        [p.d1, p.d2].forEach(id => {
+          const btn = document.getElementById(id);
+          if (btn) {
+            if (p.data) btn.classList.remove('hidden');
+            else btn.classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. GURU PIKET TANPA PENGULANGAN & SARAN OTOMATIS BERBASIS JAM MENGAJAR
+    // =========================================================================
+    function syncDailyPiketToGrid(overwrite = true) {
+      DAY_ORDER.forEach(dayName => {
+        if (!appState.piketGrid[dayName]) appState.piketGrid[dayName] = {};
+        const raw = appState.config.dailyPiket[dayName] || '';
+        const list = raw.split(/[,/;\s]+/).filter(Boolean);
+        const slots = appState.dayTemplates[dayName] || [];
+        let kbmIdx = 0;
+
+        slots.forEach(slot => {
+          if (slot.type !== 'break' && slot.jamKe) {
+            if (overwrite || appState.piketGrid[dayName][slot.jamKe] === undefined) {
+              // Tanpa pengulangan: jika hanya ada 5 orang, hanya mengisi 5 baris pertama (kbmIdx 0..4), sisanya kosong ''
+              appState.piketGrid[dayName][slot.jamKe] = kbmIdx < list.length ? list[kbmIdx] : '';
+            }
+            kbmIdx++;
+          }
+        });
+      });
+    }
+
+    function computeDailyTeacherHours() {
+      // Kumpulkan semua kode guru dari teachersMap maupun subjectsMap
+      const allTeachers = {};
+      Object.values(appState.teachersMap).forEach(t => {
+        const code = t.short.trim().toUpperCase();
+        if (code) {
+          allTeachers[code] = {
+            code,
+            name: t.name,
+            dailyHours: { 'SENIN': 0, 'SELASA': 0, 'RABU': 0, 'KAMIS': 0, "JUM'AT": 0, 'SABTU': 0 },
+            totalWeekly: 0
+          };
+        }
+      });
+
+      // Hitung jam mengajar setiap guru per hari dari cards
+      appState.cards.forEach(card => {
+        const lesson = appState.lessonsMap[card.lessonId];
+        if (!lesson) return;
+
+        const subj = appState.subjectsMap[lesson.subjectId];
+        const sShort = subj ? subj.short : '';
+        const letterMatch = sShort.match(/^([A-Za-z]+)/);
+        let tCode = letterMatch ? letterMatch[1].toUpperCase() : '';
+
+        if (lesson.teacherIds && lesson.teacherIds.length > 0) {
+          const tObj = appState.teachersMap[lesson.teacherIds[0]];
+          if (tObj && tObj.short) tCode = tObj.short.trim().toUpperCase();
+        }
+
+        if (!tCode) return;
+        if (!allTeachers[tCode]) {
+          allTeachers[tCode] = {
+            code: tCode,
+            name: tCode,
+            dailyHours: { 'SENIN': 0, 'SELASA': 0, 'RABU': 0, 'KAMIS': 0, "JUM'AT": 0, 'SABTU': 0 },
+            totalWeekly: 0
+          };
+        }
+
+        const count = lesson.classIds.length || 1;
+        if (allTeachers[tCode].dailyHours[card.day] !== undefined) {
+          allTeachers[tCode].dailyHours[card.day] += count;
+          allTeachers[tCode].totalWeekly += count;
+        }
+      });
+
+      return allTeachers;
+    }
+
+    function generatePiketRecommendations() {
+      const teacherHoursMap = computeDailyTeacherHours();
+      const excluded = new Set(appState.piketRules.excludedCodes.map(c => c.toUpperCase()));
+      const usedThisWeek = new Set();
+      const recommendations = {};
+
+      DAY_ORDER.forEach(dayName => {
+        const isShortDay = (dayName === "JUM'AT" || dayName === 'SABTU');
+        const maxCount = isShortDay ? appState.piketRules.maxShort : appState.piketRules.maxNormal;
+
+        // Filter kandidat yang belum piket minggu ini dan tidak dikecualikan
+        let candidates = Object.values(teacherHoursMap).filter(t => {
+          if (excluded.has(t.code)) return false;
+          if (usedThisWeek.has(t.code)) return false;
+          const hrs = t.dailyHours[dayName] || 0;
+          if (!appState.piketRules.includeZeroHours && hrs === 0) return false;
+          return true;
+        });
+
+        // Urutkan berdasarkan jam mengajar paling sedikit pada hari tersebut, lalu beban mingguan teringan
+        candidates.sort((a, b) => {
+          const diffDay = (a.dailyHours[dayName] || 0) - (b.dailyHours[dayName] || 0);
+          if (diffDay !== 0) return diffDay;
+          const diffWeek = a.totalWeekly - b.totalWeekly;
+          if (diffWeek !== 0) return diffWeek;
+          return a.code.localeCompare(b.code);
+        });
+
+        const picked = candidates.slice(0, maxCount);
+        picked.forEach(p => usedThisWeek.add(p.code));
+
+        recommendations[dayName] = picked.map(p => ({
+          code: p.code,
+          name: p.name,
+          hoursOnDay: p.dailyHours[dayName] || 0
+        }));
+      });
+
+      return { recommendations, teacherHoursMap };
+    }
+
+    function applyRecommendedPiket() {
+      const { recommendations } = generatePiketRecommendations();
+      DAY_ORDER.forEach(dayName => {
+        const list = recommendations[dayName] || [];
+        appState.config.dailyPiket[dayName] = list.map(item => item.code).join(', ');
+      });
+      syncDailyPiketToGrid(true);
+      renderRosterPreview();
+      renderQuickPiketSidebar();
+      refreshPiketRecommendationView();
+      showToast('Saran guru piket otomatis (jam paling sedikit & 1x/minggu) berhasil diterapkan!');
+    }
+
+    function updatePiketRule(key, val) {
+      if (key === 'maxNormal') appState.piketRules.maxNormal = Math.max(1, parseInt(val || '5', 10));
+      if (key === 'maxShort') appState.piketRules.maxShort = Math.max(1, parseInt(val || '4', 10));
+      if (key === 'includeZeroHours') appState.piketRules.includeZeroHours = !!val;
+      refreshPiketRecommendationView();
+    }
+
+    function toggleExcludeTeacher(code) {
+      const upper = code.toUpperCase();
+      const idx = appState.piketRules.excludedCodes.indexOf(upper);
+      if (idx >= 0) {
+        appState.piketRules.excludedCodes.splice(idx, 1);
+      } else {
+        appState.piketRules.excludedCodes.push(upper);
+      }
+      refreshPiketRecommendationView();
+    }
+
+    function handleDailyPiketTextChange(dayName, newVal) {
+      appState.config.dailyPiket[dayName] = newVal;
+      syncDailyPiketToGrid(true);
+      renderRosterPreview();
+      renderQuickPiketSidebar();
+      refreshPiketRecommendationView();
+    }
+
+    function renderQuickPiketSidebar() {
+      const box = document.getElementById('quick-piket-sidebar');
+      if (!box) return;
+      box.innerHTML = DAY_ORDER.map(day => `
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+          <span style="width:54px; font-size:11px; font-weight:700; color:#334155;">${day}</span>
+          <input type="text" class="field-input" style="padding:4px 7px; font-size:11.5px;"
+                 value="${esc(appState.config.dailyPiket[day] || '')}"
+                 onchange="handleDailyPiketTextChange('${day}', this.value)" />
+        </div>
+      `).join('');
+    }
+
+    function refreshPiketRecommendationView() {
+      const { recommendations, teacherHoursMap } = generatePiketRecommendations();
+
+      // Render daftar centang pengecualian
+      const exBox = document.getElementById('piket-exclude-list');
+      if (exBox) {
+        const allCodes = Object.keys(teacherHoursMap).sort();
+        exBox.innerHTML = allCodes.map(code => {
+          const isEx = appState.piketRules.excludedCodes.includes(code);
+          const tName = teacherHoursMap[code]?.name || code;
+          return `
+            <label class="chip-check ${isEx ? 'excluded' : ''}" title="${esc(tName)}">
+              <input type="checkbox" ${isEx ? 'checked' : ''} onchange="toggleExcludeTeacher('${esc(code)}')" />
+              <span>${esc(code)}</span>
+            </label>
+          `;
+        }).join('');
+      }
+
+      // Render tabel rekomendasi & editor manual
+      const tbody = document.getElementById('tbody-piket-recommendation');
+      if (tbody) {
+        tbody.innerHTML = DAY_ORDER.map(day => {
+          const recList = recommendations[day] || [];
+          const badgesHtml = recList.length
+            ? recList.map(r => `<span class="piket-candidate-badge" title="${esc(r.name)}">${esc(r.code)} (${r.hoursOnDay} JP)</span>`).join('')
+            : `<span style="color:#94a3b8; font-size:11px;">Tidak ada kandidat tersisa</span>`;
+
+          const currentText = appState.config.dailyPiket[day] || '';
+          const currentCount = currentText.split(/[,/;\s]+/).filter(Boolean).length;
+
+          return `
+            <tr>
+              <td style="font-weight:700;">${day}</td>
+              <td>${badgesHtml}</td>
+              <td>
+                <input type="text" class="field-input" style="padding:5px 8px; font-weight:600;"
+                       value="${esc(currentText)}"
+                       onchange="handleDailyPiketTextChange('${day}', this.value)" />
+              </td>
+              <td style="text-align:center; font-weight:700; color:#047857;">${currentCount} org</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 6. LOGIKA PEMETAAN SLOT JADWAL & KEGIATAN KHUSUS
+    // =========================================================================
+    function getCellDisplay(dayName, slot, clsName) {
+      const dayData = appState.scheduleGrid[dayName] || {};
+      let xmlP = slot.xmlPeriod;
+
+      if (['SENIN', "JUM'AT", 'SABTU'].includes(dayName)) {
+        if (appState.shiftPeriodOnSpecialDays) {
+          if (slot.jamKe === '1') {
+            return { type: 'activity', text: slot.label };
+          }
+          xmlP = parseInt(slot.jamKe, 10) - 1;
+        } else {
+          xmlP = parseInt(slot.jamKe, 10);
+          const hasP1 = dayData[1] && Object.keys(dayData[1]).length > 0;
+          if (slot.jamKe === '1' && !hasP1) {
+            return { type: 'activity', text: slot.label };
+          }
+        }
+      }
+
+      const pObj = dayData[xmlP] || {};
+      return { type: 'lesson', text: pObj[clsName] || '' };
+    }
+
+    function isRowMergedActivity(dayName, slot) {
+      if (slot.type === 'break') return true;
+      if (['SENIN', "JUM'AT", 'SABTU'].includes(dayName) && slot.jamKe === '1') {
+        if (appState.shiftPeriodOnSpecialDays) return true;
+        const dayData = appState.scheduleGrid[dayName] || {};
+        const hasP1 = dayData[1] && Object.keys(dayData[1]).length > 0;
+        return !hasP1;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 7. RENDER PRATINJAU ROSTER F4 (LOGO KIRI/KANAN + HEADER KELAS + WARNA VII/VIII/IX)
+    // =========================================================================
+    function renderRosterPreview() {
+      const container = document.getElementById('f4-paper-container');
+      container.className = `f4-paper ${appState.orientation}`;
+      const classes = appState.classes;
+      const classColWidth = (81 / classes.length).toFixed(2) + '%';
+
+      const logoLeftHtml = appState.config.logoLeft
+        ? `<img src="${appState.config.logoLeft}" alt="Logo Kiri" />`
+        : '';
+      const logoRightHtml = appState.config.logoRight
+        ? `<img src="${appState.config.logoRight}" alt="Logo Kanan" />`
+        : '';
+
+      let html = `
+        <div class="kop-header-row">
+          <div class="kop-logo-slot">${logoLeftHtml}</div>
+          <div class="kop-box">
+            <div class="kop-1">${esc(appState.config.title1)}</div>
+            <div class="kop-2">${esc(appState.config.title2)}</div>
+            <div class="kop-3">${esc(appState.config.title3)}</div>
+          </div>
+          <div class="kop-logo-slot">${logoRightHtml}</div>
+        </div>
+
+        <table class="roster-table">
+          <colgroup>
+            <col style="width: 2.6%;" />
+            <col style="width: 3.5%;" />
+            <col style="width: 3.5%;" />
+            <col style="width: 2.6%;" />
+            ${classes.map(() => `<col style="width: ${classColWidth};" />`).join('')}
+            <col style="width: 6.8%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowspan="2" class="th-main">HARI</th>
+              <th colspan="2" rowspan="2" class="th-main">WAKTU</th>
+              <th rowspan="2" class="th-main">JAM<br>KE</th>
+              <th colspan="${classes.length}" class="th-main">KELAS</th>
+              <th rowspan="2" class="th-main">PIKET</th>
+            </tr>
+            <tr>
+              ${classes.map(c => {
+                const tier = getClassTier(c);
+                return `<th class="th-${tier}">${esc(c)}</th>`;
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      DAY_ORDER.forEach(dayName => {
+        const slots = appState.dayTemplates[dayName] || [];
+
+        if (dayName !== 'SENIN') {
+          html += `
+            <tr class="repeat-hdr">
+              <th>HARI</th>
+              <th colspan="2">WAKTU</th>
+              <th>JAM</th>
+              ${classes.map(c => {
+                const tier = getClassTier(c);
+                return `<th class="th-${tier}">${esc(c)}</th>`;
+              }).join('')}
+              <th>PIKET</th>
+            </tr>
+          `;
+        }
+
+        slots.forEach((slot, sIdx) => {
+          const isBreak = slot.type === 'break';
+          const mergedActivity = isRowMergedActivity(dayName, slot);
+          const piketVal = (appState.piketGrid[dayName] && appState.piketGrid[dayName][slot.jamKe]) || '';
+
+          html += `<tr class="${isBreak ? 'break-row' : ''}">`;
+
+          if (sIdx === 0) {
+            html += `<td rowspan="${slots.length}" class="day-cell">${esc(dayName)}</td>`;
+          }
+
+          html += `<td>${esc(slot.start)}</td>`;
+          html += `<td>${esc(slot.end)}</td>`;
+          html += `<td style="font-weight:700;">${esc(slot.jamKe)}</td>`;
+
+          if (mergedActivity) {
+            html += `<td colspan="${classes.length}" class="${isBreak ? '' : 'activity-cell'}">${esc(slot.label)}</td>`;
+          } else {
+            classes.forEach(cls => {
+              const tier = getClassTier(cls);
+              const cell = getCellDisplay(dayName, slot, cls);
+              html += `<td class="td-${tier}">${esc(cell.text)}</td>`;
+            });
+          }
+
+          if (isBreak) {
+            html += `<td></td>`;
+          } else {
+            html += `<td class="piket-cell" contenteditable="true" onblur="updatePiketCell('${dayName}', '${slot.jamKe}', this.innerText)" title="Klik untuk mengedit kode guru piket">${esc(piketVal)}</td>`;
+          }
+
+          html += `</tr>`;
+        });
+      });
+
+      html += `
+          </tbody>
+        </table>
+
+        <div class="footer-grid">
+          <div>
+            <div class="legend-title">KETERANGAN KODE MATA PELAJARAN:</div>
+            <div class="legend-cols">
+              ${SUBJECT_LEGEND.map(s => `<div>${s.code}-${esc(s.name)}</div>`).join('')}
+            </div>
+            ${renderTeacherLegend()}
+          </div>
+
+          <div class="sign-box">
+            <div>Mengetahui,</div>
+            <div>${esc(appState.config.leftRole)}</div>
+            <div class="sign-space"></div>
+            <div class="sign-name">${esc(appState.config.ksName)}</div>
+            <div>${esc(appState.config.ksNip)}</div>
+          </div>
+
+          <div class="sign-box">
+            <div>${esc(appState.config.rightDate)}</div>
+            <div>${esc(appState.config.rightRole)}</div>
+            <div class="sign-space"></div>
+            <div class="sign-name">${esc(appState.config.wakaName)}</div>
+            <div>${esc(appState.config.wakaNip)}</div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function renderTeacherLegend() {
+      if (!appState.config.showTeacherLegend) return '';
+      const list = Object.values(appState.teachersMap).sort((a, b) => a.short.localeCompare(b.short));
+      if (!list.length) return '';
+      const str = list.map(t => `${esc(t.short)}=${esc(t.name)}`).join('; ');
+      return `<div class="teacher-legend-box"><strong>KODE GURU:</strong> ${str}</div>`;
+    }
+
+    // =========================================================================
+    // 8. EKSPOR KE EXCEL (.XLS FORMAT CETAK 1 HALAMAN F4 + LOGO + WARNA KELAS)
+    // =========================================================================
+    function exportToExcelF4() {
+      const classes = appState.classes;
+      const totalCols = 4 + classes.length + 1;
+      const isLandscape = appState.orientation === 'landscape';
+
+      const logoLeftImg = appState.config.logoLeft
+        ? `<img src="${appState.config.logoLeft}" width="32" height="32" style="vertical-align:middle;" />`
+        : '';
+      const logoRightImg = appState.config.logoRight
+        ? `<img src="${appState.config.logoRight}" width="32" height="32" style="vertical-align:middle;" />`
+        : '';
+
+      let rows = `
+        <tr>
+          <td colspan="2" rowspan="3" style="text-align:center; vertical-align:middle; border:none;">${logoLeftImg}</td>
+          <td colspan="${totalCols - 4}" style="font-size:11pt; font-weight:bold; text-align:center; border:none;">${esc(appState.config.title1)}</td>
+          <td colspan="2" rowspan="3" style="text-align:center; vertical-align:middle; border:none;">${logoRightImg}</td>
+        </tr>
+        <tr>
+          <td colspan="${totalCols - 4}" style="font-size:11pt; font-weight:bold; text-align:center; border:none;">${esc(appState.config.title2)}</td>
+        </tr>
+        <tr>
+          <td colspan="${totalCols - 4}" style="font-size:10pt; font-weight:bold; text-align:center; border:none;">${esc(appState.config.title3)}</td>
+        </tr>
+        <tr><td colspan="${totalCols}" style="height:4px; border:none;"></td></tr>
+
+        <tr style="background-color:#e2e8f0; font-weight:bold; text-align:center;">
+          <th rowspan="2" style="border:1px solid #000; width:24px;">HARI</th>
+          <th colspan="2" rowspan="2" style="border:1px solid #000; width:64px;">WAKTU</th>
+          <th rowspan="2" style="border:1px solid #000; width:24px;">JAM<br>KE</th>
+          <th colspan="${classes.length}" style="border:1px solid #000;">KELAS</th>
+          <th rowspan="2" style="border:1px solid #000; width:56px;">PIKET</th>
+        </tr>
+        <tr style="font-weight:bold; text-align:center;">
+          ${classes.map(c => {
+            const col = getClassTierColors(c);
+            return `<th style="border:1px solid #000; width:34px; background-color:${col.thBg}; color:${col.thText};">${esc(c)}</th>`;
+          }).join('')}
+        </tr>
+      `;
+
+      DAY_ORDER.forEach(dayName => {
+        const slots = appState.dayTemplates[dayName] || [];
+
+        if (dayName !== 'SENIN') {
+          rows += `
+            <tr style="background-color:#f1f5f9; font-weight:bold; text-align:center; font-size:7pt;">
+              <th style="border:1px solid #000;">HARI</th>
+              <th colspan="2" style="border:1px solid #000;">WAKTU</th>
+              <th style="border:1px solid #000;">JAM</th>
+              ${classes.map(c => {
+                const col = getClassTierColors(c);
+                return `<th style="border:1px solid #000; background-color:${col.thBg}; color:${col.thText};">${esc(c)}</th>`;
+              }).join('')}
+              <th style="border:1px solid #000;">PIKET</th>
+            </tr>
+          `;
+        }
+
+        slots.forEach((slot, sIdx) => {
+          const isBreak = slot.type === 'break';
+          const mergedActivity = isRowMergedActivity(dayName, slot);
+          const piketVal = (appState.piketGrid[dayName] && appState.piketGrid[dayName][slot.jamKe]) || '';
+
+          rows += `<tr style="text-align:center; height:14px; ${isBreak ? 'background-color:#f1f5f9; font-weight:bold;' : ''}">`;
+
+          if (sIdx === 0) {
+            rows += `<td rowspan="${slots.length}" style="border:1px solid #000; font-weight:bold; background-color:#f8fafc; mso-rotate:90; vertical-align:middle;">${esc(dayName)}</td>`;
+          }
+
+          rows += `<td style="border:1px solid #000; mso-number-format:'\\@';">${esc(slot.start)}</td>`;
+          rows += `<td style="border:1px solid #000; mso-number-format:'\\@';">${esc(slot.end)}</td>`;
+          rows += `<td style="border:1px solid #000; font-weight:bold;">${esc(slot.jamKe)}</td>`;
+
+          if (mergedActivity) {
+            const actStyle = isBreak
+              ? 'background-color:#f1f5f9; font-weight:bold;'
+              : 'background-color:#fee2e2; color:#7f1d1d; font-weight:bold;';
+            rows += `<td colspan="${classes.length}" style="border:1px solid #000; ${actStyle}">${esc(slot.label)}</td>`;
+          } else {
+            classes.forEach(cls => {
+              const col = getClassTierColors(cls);
+              const cell = getCellDisplay(dayName, slot, cls);
+              rows += `<td style="border:1px solid #000; background-color:${col.tdBg};">${esc(cell.text)}</td>`;
+            });
+          }
+
+          rows += `<td style="border:1px solid #000; font-weight:bold;">${isBreak ? '' : esc(piketVal)}</td>`;
+          rows += `</tr>`;
+        });
+      });
+
+      rows += `<tr><td colspan="${totalCols}" style="height:6px; border:none;"></td></tr>`;
+      rows += `
+        <tr>
+          <td colspan="9" style="border:none; font-weight:bold; text-decoration:underline; text-align:left;">KETERANGAN KODE MATA PELAJARAN:</td>
+          <td colspan="6" style="border:none; text-align:left;">Mengetahui,</td>
+          <td colspan="${totalCols - 15}" style="border:none; text-align:left;">${esc(appState.config.rightDate)}</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="border:none; text-align:left;">1-PAI</td>
+          <td colspan="3" style="border:none; text-align:left;">5-IPA</td>
+          <td colspan="3" style="border:none; text-align:left;">9-PJOK</td>
+          <td colspan="6" style="border:none; text-align:left;">${esc(appState.config.leftRole)}</td>
+          <td colspan="${totalCols - 15}" style="border:none; text-align:left;">${esc(appState.config.rightRole)}</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="border:none; text-align:left;">2-PKn</td>
+          <td colspan="3" style="border:none; text-align:left;">6-IPS</td>
+          <td colspan="3" style="border:none; text-align:left;">10-Prakarya</td>
+          <td colspan="6" style="border:none; height:18px;"></td>
+          <td colspan="${totalCols - 15}" style="border:none; height:18px;"></td>
+        </tr>
+        <tr>
+          <td colspan="3" style="border:none; text-align:left;">3-B. Indonesia</td>
+          <td colspan="3" style="border:none; text-align:left;">7-B. Inggris</td>
+          <td colspan="3" style="border:none; text-align:left;">11-Informatika</td>
+          <td colspan="6" style="border:none;"></td>
+          <td colspan="${totalCols - 15}" style="border:none;"></td>
+        </tr>
+        <tr>
+          <td colspan="3" style="border:none; text-align:left;">4-Matematika</td>
+          <td colspan="3" style="border:none; text-align:left;">8-Seni Budaya</td>
+          <td colspan="3" style="border:none; text-align:left;">12-BK</td>
+          <td colspan="6" style="border:none; font-weight:bold; text-decoration:underline; text-align:left;">${esc(appState.config.ksName)}</td>
+          <td colspan="${totalCols - 15}" style="border:none; font-weight:bold; text-decoration:underline; text-align:left;">${esc(appState.config.wakaName)}</td>
+        </tr>
+        <tr>
+          <td colspan="9" style="border:none;"></td>
+          <td colspan="6" style="border:none; text-align:left;">${esc(appState.config.ksNip)}</td>
+          <td colspan="${totalCols - 15}" style="border:none; text-align:left;">${esc(appState.config.wakaNip)}</td>
+        </tr>
+      `;
+
+      const htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <!--[if gte mso 9]>
+          <xml>
+            <x:ExcelWorkbook>
+              <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                  <x:Name>Roster Pelajaran F4</x:Name>
+                  <x:WorksheetOptions>
+                    <x:DisplayGridlines/>
+                    <x:FitToPage/>
+                    <x:Print>
+                      <x:ValidPrinterInfo/>
+                      <x:PaperSizeIndex>14</x:PaperSizeIndex>
+                      <x:Orientation>${isLandscape ? 'Landscape' : 'Portrait'}</x:Orientation>
+                      <x:FitWidth>1</x:FitWidth>
+                      <x:FitHeight>1</x:FitHeight>
+                    </x:Print>
+                  </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+              </x:ExcelWorksheets>
+            </x:ExcelWorkbook>
+          </xml>
+          <![endif]-->
+          <style>
+            @page {
+              size: ${isLandscape ? '330mm 210mm' : '210mm 330mm'};
+              margin: 0.2in;
+            }
+            table {
+              border-collapse: collapse;
+              font-family: 'Times New Roman', serif;
+              font-size: 7.5pt;
+            }
+            th, td {
+              padding: 1.5px 2px;
+              vertical-align: middle;
+            }
+          </style>
+        </head>
+        <body>
+          <table>${rows}</table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Roster_F4_${appState.config.title2.replace(/\s+/g, '_')}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('File .XLS skala 1 lembar F4 berhasil diunduh!');
+    }
+
+    // =========================================================================
+    // 9. SIMPAN APLIKASI OFFLINE (.HTML MANDIRI)
+    // =========================================================================
+    function saveOfflineApp() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Konverter_XML_aSc_ke_Excel_Offline_SMPN2_Kualasimpang.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Aplikasi Offline (.HTML) berhasil disimpan! Dapat dibuka kapan saja tanpa internet.');
+    }
+
+    // =========================================================================
+    // 10. PERHITUNGAN & RENDER REKAPITULASI TUGAS MENGAJAR GURU
+    // =========================================================================
+    function renderTeacherRecap() {
+      const teacherStats = {};
+      const subjectStats = {};
+      SUBJECT_LEGEND.forEach(s => {
+        subjectStats[s.code] = { code: s.code, name: s.name, teachers: new Set(), totalJP: 0 };
+      });
+
+      let totalJP = 0;
+
+      appState.cards.forEach(card => {
+        const lesson = appState.lessonsMap[card.lessonId];
+        if (!lesson) return;
+
+        const subj = appState.subjectsMap[lesson.subjectId];
+        const sShort = subj ? subj.short : '';
+        const sName = subj ? subj.name : '';
+
+        const letterMatch = sShort.match(/^([A-Za-z]+)/);
+        const numMatch = sShort.match(/(\d+)$/);
+
+        let tCode = letterMatch ? letterMatch[1].toUpperCase() : '';
+        const mNum = numMatch ? numMatch[1] : '';
+
+        let tFullName = '';
+        if (lesson.teacherIds && lesson.teacherIds.length > 0) {
+          const tObj = appState.teachersMap[lesson.teacherIds[0]];
+          if (tObj) {
+            if (!tCode) tCode = tObj.short;
+            tFullName = tObj.name;
+          }
+        }
+        if (!tFullName && tCode) {
+          const found = Object.values(appState.teachersMap).find(t => t.short.toUpperCase() === tCode);
+          tFullName = found ? found.name : `Guru (${tCode})`;
+        }
+
+        const legObj = SUBJECT_LEGEND.find(s => s.code === mNum);
+        const mapelLabel = legObj ? `${mNum}-${legObj.name}` : (sName || sShort);
+
+        lesson.classIds.forEach(cId => {
+          const cObj = appState.classesMap[cId];
+          const clsName = cObj ? cObj.name : cId;
+          totalJP++;
+
+          if (tCode && mNum) {
+            if (!teacherStats[tCode]) {
+              teacherStats[tCode] = { code: tCode, name: tFullName, subjects: new Set(), classes: {}, totalJP: 0 };
+            }
+            teacherStats[tCode].subjects.add(mapelLabel);
+            teacherStats[tCode].classes[clsName] = (teacherStats[tCode].classes[clsName] || 0) + 1;
+            teacherStats[tCode].totalJP += 1;
+          }
+
+          if (mNum && subjectStats[mNum]) {
+            if (tCode) subjectStats[mNum].teachers.add(tCode);
+            subjectStats[mNum].totalJP += 1;
+          }
+        });
+      });
+
+      const teacherList = Object.values(teacherStats).sort((a, b) => a.code.localeCompare(b.code));
+      document.getElementById('badge-teacher-count').textContent = teacherList.length;
+      document.getElementById('stat-total-classes').textContent = appState.classes.length;
+      document.getElementById('stat-total-teachers').textContent = teacherList.length;
+      document.getElementById('stat-total-jp').textContent = `${totalJP} JP`;
+
+      const query = (document.getElementById('teacher-search')?.value || '').toLowerCase();
+      const filtered = teacherList.filter(t =>
+        t.code.toLowerCase().includes(query) ||
+        t.name.toLowerCase().includes(query) ||
+        Array.from(t.subjects).join(', ').toLowerCase().includes(query)
+      );
+
+      const tbody = document.getElementById('tbody-teacher-recap');
+      tbody.innerHTML = filtered.map((t, idx) => {
+        const clsBadges = Object.entries(t.classes)
+          .sort((a, b) => STANDARD_CLASSES.indexOf(a[0]) - STANDARD_CLASSES.indexOf(b[0]))
+          .map(([c, jp]) => {
+            const col = getClassTierColors(c);
+            return `<span class="badge-cls" style="background:${col.thBg}; color:${col.thText};">${esc(c)} (${jp})</span>`;
+          }).join('');
+
+        return `
+          <tr>
+            <td style="text-align:center; color:#64748b;">${idx + 1}</td>
+            <td style="font-weight:700; color:#1d4ed8;">${esc(t.code)}</td>
+            <td style="font-weight:600;">${esc(t.name)}</td>
+            <td>${esc(Array.from(t.subjects).join(', '))}</td>
+            <td>${clsBadges}</td>
+            <td style="text-align:center; font-weight:800; color:#047857; background:#ecfdf5;">${t.totalJP} JP</td>
+          </tr>
+        `;
+      }).join('');
+
+      const subjTbody = document.getElementById('tbody-subject-recap');
+      subjTbody.innerHTML = Object.values(subjectStats).map(s => `
+        <tr>
+          <td style="text-align:center; font-weight:700;">${s.code}</td>
+          <td style="font-weight:600;">${esc(s.name)}</td>
+          <td style="text-align:center;">${s.teachers.size} org</td>
+          <td style="text-align:center; font-weight:700; color:#1d4ed8;">${s.totalJP} JP</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. PENGATURAN, INTERAKSI & CETAK F4
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-btn-${tabId}`).classList.add('active');
+    }
+
+    function toggleShiftPeriod(checked) {
+      appState.shiftPeriodOnSpecialDays = checked;
+      renderRosterPreview();
+    }
+
+    function changeOrientation(val) {
+      appState.orientation = val;
+      renderRosterPreview();
+    }
+
+    function printF4Sheet() {
+      switchTab('preview');
+      let styleTag = document.getElementById('dynamic-print-page');
+      if (!styleTag) {
+        styleTag = document.createElement('style');
+        styleTag.id = 'dynamic-print-page';
+        document.head.appendChild(styleTag);
+      }
+      const sizeStr = appState.orientation === 'landscape' ? '330mm 210mm' : '210mm 330mm';
+      styleTag.textContent = `@media print { @page { size: ${sizeStr}; margin: 5mm 6mm; } }`;
+      setTimeout(() => window.print(), 100);
+    }
+
+    function updateConfig(key, value) {
+      appState.config[key] = value;
+      renderRosterPreview();
+    }
+
+    function updatePiketCell(dayName, jamKe, val) {
+      if (!jamKe) return;
+      if (!appState.piketGrid[dayName]) appState.piketGrid[dayName] = {};
+      appState.piketGrid[dayName][jamKe] = val.trim();
+    }
+
+    function renderSettings() {
+      document.getElementById('cfg-title1').value = appState.config.title1;
+      document.getElementById('cfg-title2').value = appState.config.title2;
+      document.getElementById('cfg-title3').value = appState.config.title3;
+      document.getElementById('cfg-leftRole').value = appState.config.leftRole;
+      document.getElementById('cfg-ksName').value = appState.config.ksName;
+      document.getElementById('cfg-ksNip').value = appState.config.ksNip;
+      document.getElementById('cfg-rightDate').value = appState.config.rightDate;
+      document.getElementById('cfg-rightRole').value = appState.config.rightRole;
+      document.getElementById('cfg-wakaName').value = appState.config.wakaName;
+      document.getElementById('cfg-wakaNip').value = appState.config.wakaNip;
+      document.getElementById('cfg-showTeacherLegend').checked = appState.config.showTeacherLegend;
+
+      updateLogoThumbnails();
+      renderTimeSlotEditor();
+    }
+
+    function renderTimeSlotEditor() {
+      const day = document.getElementById('sel-day-editor').value;
+      const slots = appState.dayTemplates[day] || [];
+      const tbody = document.getElementById('tbody-slot-editor');
+
+      tbody.innerHTML = slots.map((s, idx) => `
+        <tr>
+          <td style="font-weight:700;">${s.type === 'break' ? 'Istirahat/MBG' : (s.type === 'activity' ? 'Kegiatan' : 'Pelajaran')}</td>
+          <td style="font-weight:700;">${s.jamKe || '-'}</td>
+          <td><input type="text" class="field-input" style="padding:4px 6px;" value="${esc(s.start)}" onchange="appState.dayTemplates['${day}'][${idx}].start = this.value; renderRosterPreview();" /></td>
+          <td><input type="text" class="field-input" style="padding:4px 6px;" value="${esc(s.end)}" onchange="appState.dayTemplates['${day}'][${idx}].end = this.value; renderRosterPreview();" /></td>
+          <td><input type="text" class="field-input" style="padding:4px 6px;" value="${esc(s.label)}" placeholder="(Kosong untuk KBM)" onchange="appState.dayTemplates['${day}'][${idx}].label = this.value; renderRosterPreview();" /></td>
+        </tr>
+      `).join('');
+    }
+
+    function resetSettingsToDefault() {
+      appState.config.title1 = 'ROSTER PELAJARAN & PEMBAGIAN TUGAS MENGAJAR GURU';
+      appState.config.title2 = 'SMP NEGERI 2 KUALASIMPANG';
+      appState.config.title3 = 'SEMESTER GENAP TAHUN PELAJARAN 2026/2027';
+      appState.config.leftRole = 'Kepala SMP Negeri 2 Kualasimpang,';
+      appState.config.ksName = 'RUDIARDI, M.PD';
+      appState.config.ksNip = 'NIP. 19711114 199801 1001';
+      appState.config.rightDate = 'Kualasimpang, 4 Januari 2027';
+      appState.config.rightRole = 'Wakil Kepala Sekolah Bid. Kurikulum,';
+      appState.config.wakaName = 'NASRUL ELMI, M.PD';
+      appState.config.wakaNip = 'NIP. 19841026 200904 1002';
+      appState.dayTemplates = createDefaultDayTemplates();
+      syncDailyPiketToGrid(true);
+      renderAll();
+      showToast('Pengaturan dikembalikan ke standar awal.');
+    }
+
+    function renderAll() {
+      renderRosterPreview();
+      renderQuickPiketSidebar();
+      refreshPiketRecommendationView();
+      renderTeacherRecap();
+      renderSettings();
+    }
+
+    // =========================================================================
+    // 12. FILE UPLOAD, DRAG-DROP & UTILITAS
+    // =========================================================================
+    function handleFileUpload(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      readXMLFile(file);
+      ev.target.value = '';
+    }
+
+    function readXMLFile(file) {
+      if (!file.name.toLowerCase().endsWith('.xml')) {
+        showToast('Harap unggah file berekstensi .xml dari aSc TimeTables.', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => parseAscXML(e.target.result, file.name);
+      reader.onerror = () => showToast('Gagal membaca file XML.', true);
+      reader.readAsText(file);
+    }
+
+    function loadBuiltInXML() {
+      const xmlStr = buildDefaultXML();
+      parseAscXML(xmlStr, 'jan 2027.xml (SMP Negeri 2 Kualasimpang)');
+    }
+
+    const dropZone = document.getElementById('drop-zone');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evName => {
+      dropZone.addEventListener(evName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+    });
+    ['dragenter', 'dragover'].forEach(evName => {
+      dropZone.addEventListener(evName, () => dropZone.classList.add('drag-over'), false);
+    });
+    ['dragleave', 'drop'].forEach(evName => {
+      dropZone.addEventListener(evName, () => dropZone.classList.remove('drag-over'), false);
+    });
+    dropZone.addEventListener('drop', e => {
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        readXMLFile(e.dataTransfer.files[0]);
+      }
+    }, false);
+
+    function esc(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      const item = document.createElement('div');
+      item.className = `toast-item ${isError ? 'error' : ''}`;
+      item.textContent = msg;
+      box.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(6px)';
+        setTimeout(() => item.remove(), 260);
+      }, 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadBuiltInXML();
+    });
+  </script>
+</body>
+</html>
